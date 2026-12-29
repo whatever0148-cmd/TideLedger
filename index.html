@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TideLedger | The cost of waiting</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><a class="brand" href="#top"><svg viewBox="0 0 52 36" aria-hidden="true"><path d="M0 10 Q13 -2 26 10 T52 10 M0 18 Q13 6 26 18 T52 18 M0 26 Q13 14 26 26 T52 26" fill="none" stroke="currentColor" stroke-width="4"/></svg>TideLedger</a>
+<nav><a href="#daily">Daily ledger</a><a href="#risk">Timing model</a></nav></header>
+<main id="top">
+<div class="intro">
+<div><h1>Both finish <em>$400 ahead.</em></h1>
+<p>Two freelancers start at $0. Each earns <b>$2,400</b> and owes <b>$2,000</b>.<br> What changes when the same payment lands later?</p></div>
+<svg id="weave" viewBox="0 -7 460 174" aria-hidden="true"></svg>
+</div>
+<div class="experiment">
+<section class="plot">
+<div class="line"><h2>Daily balance</h2><span class="small">30 days · USD · Synthetic example</span></div>
+<div class="key"><span class="a">Nia</span><span class="b">Sol</span><span class="shared">Equal balance</span></div>
+<div id="chart"></div>
+<div id="cursor"><button id="prev" aria-label="Previous day">‹</button><div id="dayInfo" aria-live="polite"></div><button id="next" aria-label="Next day">›</button></div>
+</section>
+<section class="controls">
+<div class="line"><h2>Move a payout</h2><button id="reset">Reset</button></div>
+<div id="people" aria-live="polite"></div>
+<div class="line actions"><button id="match">Match Sol to Nia</button><button id="swap">Swap dates</button></div>
+</section>
+</div>
+<p class="footnote">A buffer is the smallest opening balance that keeps every daily close at or above zero. Same-day entries settle together. Only the dots represent daily values.</p>
+<details id="daily">
+<summary>Daily ledger <span>All 30 days</span></summary>
+<p>Both pay $900 rent on day 6, $300 for software on day 12, $200 for utilities on day 18 and $600 for materials on day 26.</p>
+<table><thead><tr><th>Day</th><th>Activity</th><th>Nia</th><th>Sol</th></tr></thead><tbody id="entries"></tbody></table>
+</details>
+<section id="risk">
+<div class="study">
+<div><h2>Before the payment arrives</h2>
+<p>What if only the due date is known? Try a separate invoice with the same bills. The model replays past payment delays from one fictional route.</p>
+<div class="inputs"><label>Payment route<select id="route"><option>Direct</option><option>Studio</option><option selected>Agency</option></select></label>
+<label>Invoice due<select id="due"></select></label></div>
+</div>
+<div class="riskResult" aria-live="polite"><strong id="prob"></strong><h3>chance of a negative day</h3><p id="history"></p><div id="distribution"></div></div>
+</div>
+<div class="evaluation"><div><h2>Does timing help?</h2>
+<p>Training used 1,440 simulated invoices from months 1 to 24. We froze the model and tested on the next 360 invoices in months 25 to 30. <span id="actual"></span></p></div>
+<div><table><thead><tr><th>Forecast</th><th>Brier</th><th>Days MAE</th><th>Misses</th><th>False alarms</th></tr></thead><tbody id="scores"></tbody></table>
+<p class="small">Lower is better for each error measure. Compare the extra false alarms with the missed gaps.</p></div></div>
+<details><summary>How the test works</summary>
+<p>Each training record contributes one observed delay, paid day minus due day. For a new invoice, the model applies every delay from its route to the due day. It counts how many schedules go negative and averages their negative-day counts. Earlier payments can have negative delays.</p>
+<p>The monthly baseline always predicts zero negative days because income exceeds bills. The due-date baseline runs the exact calendar assuming punctual payment. Both give probabilities of 0 or 1. Brier is mean squared probability error against the yes or no outcome. Days MAE is the mean absolute error in negative days. A forecast of at least 50% counts as a gap for misses and false alarms.</p>
+<p>Seed 60817 generates 60 separate cases per month. Each case starts at zero. Rent varies from day 4 to 11 during evaluation. Both the training and test periods use the same invented delay patterns. Real payment behaviour could change. Rerun the evaluation or inspect the assumptions in <a href="README.md">the project notes</a>.</p>
+</details>
+</section>
+</main>
+<footer><b>TideLedger</b><span>Fictional teaching exercise only. No financial advice. Real invoices, bank settlement times and fees need independent verification.</span></footer>
+</body></html>
